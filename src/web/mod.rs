@@ -113,19 +113,47 @@ impl WebHub {
         self.colors.read().await.clone()
     }
 
-    pub fn spawn_server(self, port: u16) -> tokio::task::JoinHandle<anyhow::Result<()>> {
-        tokio::spawn(async move {
-            let app = Router::new()
-                .route("/", get(index_handler))
-                .route("/ws", get(ws_handler))
-                .route("/health", get(|| async { axum::Json(json!({ "ok": true })) }))
-                .with_state(self);
+    /// Bind localhost (IPv4 127.0.0.1 + optional IPv6 ::1) with automatic port fallback
+    /// (`preferred_port..=preferred_port+10`) so a busy port never fails silently.
+    pub async fn start_server(self, preferred_port: u16) -> anyhow::Result<u16> {
+        let app = Router::new()
+            .route("/", get(index_handler))
+            .route("/ws", get(ws_handler))
+            .route("/health", get(|| async { axum::Json(json!({ "ok": true })) }))
+            .with_state(self);
 
-            let addr = SocketAddr::from(([127, 0, 0, 1], port));
-            let listener = tokio::net::TcpListener::bind(addr).await?;
-            axum::serve(listener, app).await?;
-            Ok(())
-        })
+        let mut last_err = None;
+        for port in preferred_port..=preferred_port.saturating_add(10) {
+            let v4_addr = SocketAddr::from(([127, 0, 0, 1], port));
+            match tokio::net::TcpListener::bind(v4_addr).await {
+                Ok(v4_listener) => {
+                    let app_v4 = app.clone();
+                    tokio::spawn(async move {
+                        let _ = axum::serve(v4_listener, app_v4).await;
+                    });
+
+                    // Best-effort IPv6 loopback listener so `localhost` resolves cleanly on Windows 11 too
+                    let v6_addr = SocketAddr::from(([0, 0, 0, 0, 0, 0, 0, 1], port));
+                    if let Ok(v6_listener) = tokio::net::TcpListener::bind(v6_addr).await {
+                        tokio::spawn(async move {
+                            let _ = axum::serve(v6_listener, app).await;
+                        });
+                    }
+                    return Ok(port);
+                }
+                Err(e) => {
+                    last_err = Some(e);
+                }
+            }
+        }
+
+        Err(anyhow::anyhow!(
+            "Failed to bind Web Dashboard on ports {preferred_port}..={}: {}",
+            preferred_port.saturating_add(10),
+            last_err
+                .map(|e| e.to_string())
+                .unwrap_or_else(|| "unknown error".to_string())
+        ))
     }
 }
 

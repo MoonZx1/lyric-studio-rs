@@ -47,7 +47,7 @@
 | ตัวแปร | จำเป็น | คำอธิบาย |
 | :--- | :---: | :--- |
 | `DISCORD_TOKEN` | ไม่จำเป็น* | Discord User Token (*จำเป็นเฉพาะโหมด `STABLE` / `DIRECT` / `HYBRID`; หากไม่ใส่จะใช้โหมด `LOCAL RPC` ได้เลย) |
-| `DISCORD_APP_ID` | ไม่จำเป็น | Discord Application ID สำหรับ Rich Presence / Local RPC (ค่าเริ่มต้น `817229550684471297`) |
+| `DISCORD_APP_ID` | ไม่จำเป็น | Discord Application ID สำหรับ Rich Presence / Local RPC (ค่าเริ่มต้น `1584533572256268310`) |
 | `GENIUS_ACCESS_TOKEN` | ไม่จำเป็น | Genius API Token สำหรับ fallback เมื่อหาใน LRCLIB ไม่พบ |
 | `LYRIC_OFFSET` | ไม่จำเป็น | ค่าชดเชยเวลาเนื้อเพลงเริ่มต้น (ms, ค่าเริ่มต้น `0`) |
 | `WEB_PORT` | ไม่จำเป็น | พอร์ตของ Web Dashboard (ค่าเริ่มต้น `3000`) |

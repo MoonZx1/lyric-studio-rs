@@ -208,8 +208,10 @@ async fn main() -> anyhow::Result<()> {
     let (bg_tx, mut bg_rx) = mpsc::unbounded_channel::<BgEvent>();
 
     let web_hub = WebHub::new(config.initial_offset, web_cmd_tx);
-    let web_port = config.web_port;
-    let _server_handle = web_hub.clone().spawn_server(web_port);
+    let (web_port, web_bind_err) = match web_hub.clone().start_server(config.web_port).await {
+        Ok(bound) => (bound, None),
+        Err(e) => (config.web_port, Some(e.to_string())),
+    };
 
     let mut discord = DiscordController::new(
         http.clone(),
@@ -267,10 +269,19 @@ async fn main() -> anyhow::Result<()> {
     };
 
     let mut state = SyncState::new(initial_mode, auto_start, config.headless);
-    state.log(
-        format!("Web Dashboard: http://localhost:{web_port}"),
-        LogLevel::Success,
-    );
+    if let Some(err) = web_bind_err {
+        state.log(format!("Web bind failed: {err}"), LogLevel::Error);
+    } else if web_port != config.web_port {
+        state.log(
+            format!("Port {} busy -> http://localhost:{web_port}", config.web_port),
+            LogLevel::Warn,
+        );
+    } else {
+        state.log(
+            format!("Web Dashboard: http://localhost:{web_port}"),
+            LogLevel::Success,
+        );
+    }
     if !config.has_token() {
         state.log(
             "No DISCORD_TOKEN: Local RPC mode ready".to_string(),

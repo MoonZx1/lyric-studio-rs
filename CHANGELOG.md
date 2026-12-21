@@ -4,6 +4,16 @@
 
 ---
 
+## [1.0.2] — 2026-12-21
+
+### ✨ Changed & Improved
+- **Official Project Discord App ID:** เปลี่ยนค่าเริ่มต้น `DISCORD_APP_ID` เป็น Application ID ของโปรเจกต์ `lyric-studio-rs` เอง (`1584533572256268310`) ให้การ์ดโหมด `LOCAL RPC` แสดงชื่อแอปของเราเองแทนชื่อแอปเดิม
+- **Web Dashboard Resilient Binding (`src/web/mod.rs`):**
+  - รองรับ dual-stack loopback ทั้ง IPv4 (`127.0.0.1`) และ IPv6 (`[::1]`) เพื่อไม่ให้ `http://localhost:3000` บน Windows 11 Chrome/Edge ติดปัญหา IPv6/IPv4
+  - เพิ่ม auto-fallback port (`port..=port+10`) พร้อมแสดงพอร์ตจริง (หรือแจ้ง error ชัดเจน) บน TUI เมื่อพอร์ต `3000` ถูกใช้งานอยู่
+
+---
+
 ## [1.0.1] — 2026-12-21
 
 ### ✨ Added

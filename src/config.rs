@@ -2,7 +2,7 @@ use clap::{Parser, ValueEnum};
 use serde::{Deserialize, Serialize};
 use std::env;
 
-pub const DEFAULT_DISCORD_APP_ID: &str = "817229550684471297";
+pub const DEFAULT_DISCORD_APP_ID: &str = "1584533572256268310";
 pub const USER_AGENT: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum, Serialize, Deserialize)]
