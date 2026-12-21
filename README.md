@@ -27,10 +27,22 @@
 
 ## 🚀 วิธีติดตั้งและรัน
 
-### 1. ตั้งค่าไฟล์ `.env` (ไม่บังคับถ้าใช้โหมด `LOCAL RPC`)
-```bash
-cp .env.example .env
-```
+### วิธีที่ 1: สคริปต์ติดตั้งอัตโนมัติ (แนะนำสำหรับผู้ใช้ทั่วไป)
+- **Windows 11 (PowerShell):**
+  ```powershell
+  irm https://raw.githubusercontent.com/MoonZx1/lyric-studio-rs/main/scripts/install.ps1 | iex
+  ```
+  *(ดาวน์โหลด `.exe` จาก Releases หรือ build อัตโนมัติ, ช่วยสร้าง `.env`, และสร้างปุ่ม `Start Lyric Studio.bat` บน Desktop)*
+- **macOS / Linux:**
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/MoonZx1/lyric-studio-rs/main/scripts/install.sh | bash
+  ```
+
+### วิธีที่ 2: คอมไพล์เองจากซอร์สโค้ด
+1. ตั้งค่าไฟล์ `.env` (ไม่บังคับถ้าใช้โหมด `LOCAL RPC`):
+   ```bash
+   cp .env.example .env
+   ```
 
 | ตัวแปร | จำเป็น | คำอธิบาย |
 | :--- | :---: | :--- |
@@ -40,14 +52,12 @@ cp .env.example .env
 | `LYRIC_OFFSET` | ไม่จำเป็น | ค่าชดเชยเวลาเนื้อเพลงเริ่มต้น (ms, ค่าเริ่มต้น `0`) |
 | `WEB_PORT` | ไม่จำเป็น | พอร์ตของ Web Dashboard (ค่าเริ่มต้น `3000`) |
 
-### 2. คอมไพล์และรันจากซอร์สโค้ด
-```bash
-cargo run --release
-```
-หรือ build เป็นไฟล์เดี่ยว (`target/release/lyric-studio-rs` หรือ `.exe` บน Windows):
-```bash
-cargo build --release
-```
+2. คอมไพล์และรัน (ได้ไฟล์เดี่ยวที่ `target/release/lyric-studio-rs` หรือ `.exe` บน Windows):
+   ```bash
+   cargo build --release
+   cargo run --release
+   ```
+   *(หมายเหตุสำหรับผู้พัฒนาบน **Windows 11 ARM64**: หาก build จากซอร์สเองต้องมี `LLVM` (`winget install LLVM.LLVM`) คู่กับ VS C++ Build Tools เพื่อให้ `ring` / `aws-lc-sys` คอมไพล์ ARM64 crypto ได้)*
 
 ### 3. CLI Flags (ตัวเลือกเสริม)
 ```bash
@@ -62,6 +72,12 @@ lyric-studio-rs --mode rpc --headless --no-notify
 ```
 
 *(บน macOS หากใช้ YouTube บน Safari ให้เปิด `Safari > Develop > Allow JavaScript from Apple Events`)*
+
+---
+
+## 📋 ประวัติการเปลี่ยนแปลง & บั๊กที่แก้ไข
+
+ดูรายละเอียดทั้งหมดได้ใน [CHANGELOG.md](./CHANGELOG.md)
 
 ---
 
