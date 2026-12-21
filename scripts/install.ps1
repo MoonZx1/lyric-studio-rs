@@ -21,7 +21,11 @@ $Downloaded = $false
 try {
     Write-Host "[1/3] Checking latest GitHub Release..." -ForegroundColor Yellow
     $Release = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -Headers @{ "User-Agent" = "lyric-studio-rs-installer" }
-    $Asset = $Release.assets | Where-Object { $_.name -like "*windows*.exe" } | Select-Object -First 1
+    $Preferred = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "*windows-arm64.exe" } else { "*windows-x86_64.exe" }
+    $Asset = $Release.assets | Where-Object { $_.name -like $Preferred } | Select-Object -First 1
+    if (-not $Asset) {
+        $Asset = $Release.assets | Where-Object { $_.name -like "*windows-x86_64.exe" -or $_.name -like "*windows*.exe" } | Select-Object -First 1
+    }
     if ($Asset) {
         Write-Host "Downloading $($Asset.name)..." -ForegroundColor Green
         Invoke-WebRequest -Uri $Asset.browser_download_url -OutFile $ExePath
