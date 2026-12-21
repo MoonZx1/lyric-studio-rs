@@ -1,0 +1,9 @@
+/target
+.env
+.env.*
+!.env.example
+lyrics_cache.db
+*.db-journal
+*.db-wal
+*.db-shm
+.DS_Store
